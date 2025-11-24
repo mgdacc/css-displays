@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Display y Visibilidad CSS</title>
+    <style>
+        /* === ESTILOS GLOBALES (DARK MODE POR DEFECTO) === */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .slideshow-container { position: relative; width: 90%; max-width: 960px; }
+        
+        .slide {
+            display: none;
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            height: 600px; 
+            padding: 40px 60px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            flex-direction: column; justify-content: center; position: relative;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .fade { animation-name: fade; animation-duration: 0.5s; }
+        @keyframes fade { from {opacity: .4} to {opacity: 1} }
+
+        .prev, .next {
+            cursor: pointer; position: absolute; top: 50%; transform: translateY(-50%);
+            width: 50px; height: 50px; background-color: #333; color: #f1f1f1;
+            border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; font-size: 24px; transition: all 0.3s ease;
+            user-select: none; z-index: 10;
+        }
+        .prev:hover, .next:hover { background-color: #555; }
+        .prev { left: -70px; }
+        .next { right: -70px; }
+
+        /* === COLOR DE ACENTO: AZUL CLARO (#4fc3f7) === */
+        .slide h1 { 
+            font-size: 3.5em; 
+            text-align: center; 
+            border-bottom: 4px solid #4fc3f7; 
+            padding-bottom: 20px; 
+            color: #4fc3f7; 
+        }
+        .slide h2 { 
+            font-size: 2.6em; 
+            margin: 0 0 30px; 
+            text-align: center; 
+            color: #4fc3f7; 
+        }
+        
+        .single-content p { font-size: 1.3em; color: #cccccc; text-align: center; margin-bottom: 20px; line-height: 1.6; }
+        
+        /* Sintaxis de Código */
+        pre { width: 90%; max-width: 750px; margin: 0 auto; background-color: #263238; color: #eceff1; padding: 20px; border-radius: 8px; font-size: 1.1em; white-space: pre-wrap; border: 1px solid #37474f; text-align: left; box-shadow: inset 0 2px 5px rgba(0,0,0,0.3); }
+        
+        code { font-family: 'Consolas', 'Monaco', monospace; color: #80cbc4; }
+        .comment { color: #78909c; font-style: italic; }
+        .prop { color: #c792ea; } /* Lila */
+        .val { color: #c3e88d; }  /* Verde claro */
+        .sel { color: #ffcb6b; }  /* Amarillo */
+        .keyword { color: #89ddff; } /* Azul keywords */
+
+        .footer { position: absolute; bottom: 20px; right: 40px; font-size: 1em; color: #888; }
+        .subtitle { color: #b0bec5; font-size: 1.8em; font-weight: 300; margin: 0 0 30px; text-align: center; letter-spacing: 1px; }
+        
+        /* === SWITCH TEMA === */
+        .theme-switch-wrapper { position: fixed; top: 15px; right: 15px; z-index: 100; }
+        #theme-switch {
+            cursor: pointer; padding: 8px 12px; border-radius: 20px;
+            border: 1px solid #555; background-color: #333; color: #f1f1f1;
+            font-size: 0.9em; transition: all 0.3s ease;
+        }
+        #theme-switch:hover { background-color: #555; }
+
+        /* === LIGHT MODE === */
+        body.light-mode { background-color: #f5f7fa; color: #333; }
+        body.light-mode .slide { background-color: #fff; border-color: #d1d9e6; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        
+        /* Azul vibrante para modo claro (#0288d1) */
+        body.light-mode .slide h1 { color: #0288d1; border-color: #0288d1; }
+        body.light-mode .slide h2 { color: #0288d1; }
+        
+        body.light-mode .subtitle { color: #546e7a; }
+        body.light-mode .single-content p { color: #455a64; }
+        body.light-mode pre { background-color: #eceff1; border-color: #cfd8dc; color: #263238; }
+        body.light-mode code { color: #00695c; }
+        body.light-mode .comment { color: #90a4ae; }
+        body.light-mode .prop { color: #7b1fa2; }
+        body.light-mode .val { color: #2e7d32; }
+        body.light-mode .sel { color: #d84315; } 
+        body.light-mode .keyword { color: #0277bd; }
+
+        body.light-mode .prev, body.light-mode .next { background-color: #e0e0e0; color: #333; }
+        body.light-mode .prev:hover, body.light-mode .next:hover { background-color: #bdbdbd; }
+        body.light-mode #theme-switch { background-color: #fff; color: #333; border-color: #ccc; }
+        body.light-mode #theme-switch:hover { background-color: #eee; }
+
+        @media screen and (max-width: 768px) {
+            body { padding: 15px; }
+            .slideshow-container { width: 100%; padding-bottom: 75px; }
+            .slide { height: auto; min-height: 75vh; padding: 20px 25px; }
+            .prev, .next { top: auto; bottom: 15px; width: 45px; height: 45px; }
+            .prev { left: 50%; transform: translateX(-110%); }
+            .next { left: 50%; transform: translateX(10%); right: auto; }
+            .slide h1 { font-size: 2.2em; }
+            .slide h2 { font-size: 1.8em; }
+            .single-content p { font-size: 1.1em; }
+            pre { font-size: 0.9em; }
+            .footer { font-size: 0.8em; right: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-switch-wrapper">
+        <button id="theme-switch">Light Mode</button>
+    </div>
+
+    <div class="slideshow-container">
+        
+        <!-- =============================================================== -->
+        <!-- INICIO DE DIAPOSITIVAS -->
+        <!-- =============================================================== -->
+
+        <div class="slide fade">
+            <h1>Cheat Sheet de CSS</h1>
+            <div class="subtitle">Displays</div>
+            <div class="footer">1 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Valores Básicos</h2>
+            <div class="single-content">
+                <p>Todo elemento HTML tiene un valor de visualización por defecto. Los dos más comunes son Block e Inline.</p>
+                <pre><code><span class="comment">/* Ejemplos de Bloque */</span>
+<span class="sel">div, h1, p, section, li</span> { <span class="prop">display</span>: <span class="val">block</span>; }
+
+<span class="comment">/* Ejemplos en Línea */</span>
+<span class="sel">span, a, strong, em</span> { <span class="prop">display</span>: <span class="val">inline</span>; }</code></pre>
+            </div>
+            <div class="footer">2 / 14</div>
+        </div>
+        
+        <div class="slide fade">
+            <h2>Display: Block</h2>
+            <div class="single-content">
+                <p>Los elementos de bloque ocupan <strong>todo el ancho disponible</strong> y siempre comienzan en una <strong>nueva línea</strong>.</p>
+                <pre><code><span class="sel">.bloque</span> {
+  <span class="prop">display</span>: <span class="val">block</span>;
+  
+  <span class="comment">/* Respetan todas las propiedades del Box Model */</span>
+  <span class="prop">width</span>: <span class="val">500px</span>;
+  <span class="prop">height</span>: <span class="val">200px</span>;
+  <span class="prop">margin-top</span>: <span class="val">20px</span>;
+}</code></pre>
+            </div>
+            <div class="footer">3 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Display: Inline</h2>
+            <div class="single-content">
+                <p>Solo ocupan el ancho necesario para su contenido. Se alinean uno al lado del otro.</p>
+                <pre><code><span class="sel">.en-linea</span> {
+  <span class="prop">display</span>: <span class="val">inline</span>;
+
+  <span class="comment">/* ¡IMPORTANTE! */</span>
+  <span class="comment">/* width y height NO tienen efecto. */</span>
+  <span class="comment">/* margin-top y margin-bottom NO empujan elementos. */</span>
+  
+  <span class="prop">width</span>: <span class="val">100px</span>; <span class="comment">/* Ignorado */</span>
+}</code></pre>
+            </div>
+            <div class="footer">4 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Display: Inline-Block</h2>
+            <div class="single-content">
+                <p>El híbrido perfecto. Se comportan como texto (fluyen horizontalmente), pero puedes cambiar su tamaño.</p>
+                <pre><code><span class="sel">.boton</span> {
+  <span class="prop">display</span>: <span class="val">inline-block</span>;
+  
+  <span class="comment">/* Ahora SÍ funcionan */</span>
+  <span class="prop">width</span>: <span class="val">120px</span>;
+  <span class="prop">height</span>: <span class="val">40px</span>;
+  <span class="prop">margin</span>: <span class="val">10px</span>;
+}</code></pre>
+            </div>
+            <div class="footer">5 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Comparación Visual</h2>
+            <div class="single-content">
+                <p>¿Cuándo usar cuál?</p>
+                <pre><code><span class="comment">// BLOCK:</span>
+Estructura principal (Layout, Headers, Secciones).
+
+<span class="comment">// INLINE:</span>
+Texto dentro de un párrafo (negrillas, enlaces).
+
+<span class="comment">// INLINE-BLOCK:</span>
+Elementos de UI que van en fila (Botones, Iconos, Nav).</code></pre>
+            </div>
+            <div class="footer">6 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Display: None</h2>
+            <div class="single-content">
+                <p>Elimina el elemento del flujo del documento. Es como si <strong>nunca hubiera existido</strong> en el HTML.</p>
+                <pre><code><span class="sel">.oculto</span> {
+  <span class="prop">display</span>: <span class="val">none</span>;
+}
+
+<span class="comment">/* 
+   1. El elemento desaparece.
+   2. No ocupa espacio.
+   3. Los elementos adyacentes se mueven para llenar el hueco (Reflow).
+*/</span></code></pre>
+            </div>
+            <div class="footer">7 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Propiedad Visibility</h2>
+            <div class="single-content">
+                <p>Controla si un elemento es visible o no, pero funciona diferente a display.</p>
+                <pre><code><span class="sel">.fantasma</span> {
+  <span class="prop">visibility</span>: <span class="val">hidden</span>;
+  
+  <span class="comment">/* Opciones: visible, hidden, collapse */</span>
+}</code></pre>
+            </div>
+            <div class="footer">8 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Display: None vs Visibility: Hidden</h2>
+            <div class="single-content">
+                <p>La diferencia más preguntada en entrevistas.</p>
+                <pre><code><span class="sel">.display-none</span> {
+  <span class="prop">display</span>: <span class="val">none</span>;
+  <span class="comment">/* Desaparece y NO ocupa espacio */</span>
+}
+
+<span class="sel">.visibility-hidden</span> {
+  <span class="prop">visibility</span>: <span class="val">hidden</span>;
+  <span class="comment">/* Es invisible, pero SÍ ocupa su espacio original.
+     Es como ponerle una capa de invisibilidad. */</span>
+}</code></pre>
+            </div>
+            <div class="footer">9 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Opacidad vs Visibilidad</h2>
+            <div class="single-content">
+                <p>Hay una tercera forma de ocultar: <code>opacity: 0</code>.</p>
+                <pre><code><span class="sel">.transparente</span> {
+  <span class="prop">opacity</span>: <span class="val">0</span>;
+}
+<span class="comment">/* 
+   - Ocupa espacio (igual que visibility).
+   - PERO sigue siendo interactivo (puedes hacer click).
+   - Visibility: hidden NO recibe clicks.
+*/</span></code></pre>
+            </div>
+            <div class="footer">10 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Accesibilidad (A11y)</h2>
+            <div class="single-content">
+                <p>Cómo interpretan esto los lectores de pantalla:</p>
+                <pre><code><span class="comment">/* Ignorado por lectores */</span>
+<span class="prop">display</span>: <span class="val">none</span>;
+<span class="prop">visibility</span>: <span class="val">hidden</span>;
+
+<span class="comment">/* Leído por lectores (aunque sea invisible visualmente) */</span>
+<span class="prop">opacity</span>: <span class="val">0</span>;
+<span class="prop">position</span>: <span class="val">absolute</span>; <span class="prop">left</span>: <span class="val">-9999px</span>;</code></pre>
+            </div>
+            <div class="footer">11 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Displays Modernos (Preview)</h2>
+            <div class="single-content">
+                <p>CSS ha evolucionado mucho más allá de bloque y línea.</p>
+                <pre><code><span class="sel">.padre</span> {
+  <span class="comment">/* Layout unidimensional (fila o columna) */</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  
+  <span class="comment">/* Layout bidimensional (filas y columnas) */</span>
+  <span class="prop">display</span>: <span class="val">grid</span>;
+}</code></pre>
+            </div>
+            <div class="footer">12 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Tabla Comparativa</h2>
+            <div class="single-content">
+                <p>Resumen rápido de comportamiento.</p>
+                <pre><code>Propiedad       | Espacio? | Clicks? | Línea Nueva?
+--------------------------------------------------
+block           | Sí       | Sí      | Sí
+inline          | Sí       | Sí      | No
+inline-block    | Sí       | Sí      | No
+display: none   | No       | No      | -
+visibility: hidden | Sí    | No      | -
+opacity: 0      | Sí       | Sí      | -</code></pre>
+            </div>
+            <div class="footer">13 / 14</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Conclusión</h2>
+            <div class="single-content">
+                <p>Dominar <code>display</code> es el primer paso para maquetar.</p>
+                <pre><code>// Tip de Experto:
+// Usa 'display: none' para ocultar cosas en móvil que 
+// solo quieres en escritorio (Responsive Design).
+// Usa 'visibility: hidden' para animaciones complejas.</code></pre>
+            </div>
+            <div class="footer">14 / 14</div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- FIN DE DIAPOSITIVAS -->
+        <!-- =============================================================== -->
+
+        <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+        <a class="next" onclick="plusSlides(1)">&#10095;</a>
+    </div>
+
+    <script>
+        let slideIndex = 1;
+        showSlides(slideIndex);
+
+        function plusSlides(n) {
+            showSlides(slideIndex += n);
+        }
+
+        function showSlides(n) {
+            let i;
+            let slides = document.getElementsByClassName("slide");
+            if (n > slides.length) { slideIndex = 1 } 
+            if (n < 1) { slideIndex = slides.length }
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            slides[slideIndex - 1].style.display = "flex";
+        }
+
+        const themeSwitch = document.getElementById('theme-switch');
+        const body = document.body;
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                body.classList.add('light-mode');
+                themeSwitch.textContent = 'Dark Mode';
+            } else {
+                body.classList.remove('light-mode');
+                themeSwitch.textContent = 'Light Mode';
+            }
+        }
+
+        themeSwitch.addEventListener('click', () => {
+            let currentTheme = body.classList.contains('light-mode') ? 'light' : 'dark';
+            let newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            applyTheme(newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark'; 
+            applyTheme(savedTheme);
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') { plusSlides(-1); } 
+            else if (event.key === 'ArrowRight') { plusSlides(1); }
+        });
+    </script>
+
+</body>
+</html>
